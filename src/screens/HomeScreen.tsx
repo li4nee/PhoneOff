@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import {useFocusEffect, type NavigationProp, useNavigation} from '@react-navigation/native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
-import {FONTS, useTheme, RADIUS, RADIUS_INNER} from '../theme';
+import {FONTS, useTheme, RADIUS, RADIUS_INNER, TOUCH} from '../theme';
 import {usePrefs, type Mode} from '../store';
 import {
   buildPlan,
@@ -24,7 +24,6 @@ import {
 import type {RootStackParamList} from '../nav';
 import {AppIcon, BigTimer} from '../components/timer';
 import {
-    Logo,
   Screen,
   StartButton,
   TextAction,
@@ -71,7 +70,7 @@ function Tile({
         },
       ]}>
       <Text
-        maxFontSizeMultiplier={1.2}
+        maxFontSizeMultiplier={1.5}
         style={[styles.durNum, {color: selected ? c.ink : c.muted}]}>
         {big}
       </Text>
@@ -293,7 +292,6 @@ export function HomeScreen({navigation}: Props) {
     <Screen tone="idle">
       <View style={styles.top}>
         <View style={styles.brand}>
-          <Logo size={24} />
           <Text style={[styles.wordmark, {color: c.ink}]}>PHONE OFF</Text>
         </View>
         <TextAction label="Open settings" onPress={() => nav.navigate('Settings')}>
@@ -305,7 +303,8 @@ export function HomeScreen({navigation}: Props) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}>
         <View style={styles.hero}>
-          <BigTimer seconds={totalSec} size={104} />
+          <Text style={[styles.setFor, {color: c.muted}]}>SET FOR</Text>
+          <BigTimer quiet seconds={totalSec} size={104} />
           <Text style={[styles.heroSub, {color: c.muted}]}>
             {mode === 'pomodoro'
               ? `${fmtDur(effectiveSec)} focus × 4 · ${fmtDur(prefs.breakSec)} breaks · ends ${endsPreview}`
@@ -316,8 +315,8 @@ export function HomeScreen({navigation}: Props) {
         <View style={styles.section}>
           <Text
             accessibilityRole="header"
-            style={[styles.sectionTitle, {color: c.ink}]}>
-            What stays off
+            style={[styles.sectionTitle, {color: c.muted}]}>
+            WHAT STAYS OFF
           </Text>
           <View
             style={[
@@ -460,15 +459,55 @@ export function HomeScreen({navigation}: Props) {
             buzz();
             setCustomOpen(true);
           }}
-          style={styles.customBtn}>
-          <Text
-            style={[
-              styles.customText,
-              {color: customOpen ? c.ink : c.muted},
-              customOpen ? styles.underline : null,
-            ]}>
-            {customOpen ? `Custom · ${fmtDur(customSec)}` : 'Custom time'}
-          </Text>
+          style={({pressed}) => [
+            styles.customCard,
+            {
+              backgroundColor: pressed
+                ? c.glassPressed
+                : customOpen
+                  ? c.glassStrong
+                  : c.glass,
+              borderColor: customOpen ? c.lineStrong : c.line,
+            },
+          ]}>
+          <View style={styles.customLead}>
+            <Text style={[styles.customText, {color: customOpen ? c.ink : c.muted}]}>
+              Custom
+            </Text>
+            {customOpen && (
+              <View style={[styles.customDot, {backgroundColor: c.tick}]} />
+            )}
+          </View>
+          {customOpen ? (
+            <View style={styles.customSteps}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Decrease custom time by ${customGranule} ${customGranule === 1 ? 'minute' : 'minutes'}. Long-press for 30 minutes.`}
+                hitSlop={8}
+                disabled={customSec <= 120}
+                onPress={() => adjustCustom(-1)}
+                onLongPress={() => adjustCustom(-1, 30)}
+                style={[styles.stepBtn, {opacity: customSec <= 120 ? 0 : 1}]}>
+                <Text style={[styles.stepText, {color: c.ink}]}>−</Text>
+              </Pressable>
+              <Text
+                maxFontSizeMultiplier={1.5}
+                style={[styles.stepVal, {color: c.ink}]}>
+                {fmtDur(customSec)}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Increase custom time by ${customGranule} ${customGranule === 1 ? 'minute' : 'minutes'}. Long-press for 30 minutes.`}
+                hitSlop={8}
+                onPress={() => adjustCustom(1)}
+                onLongPress={() => adjustCustom(1, 30)}
+                style={styles.stepBtn}>
+                <Text style={[styles.stepText, {color: c.ink}]}>+</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Text style={[styles.customHint, {color: c.muted}]}>Any length</Text>
+          )}
         </Pressable>
 
         {mode === 'pomodoro' && (
@@ -493,7 +532,7 @@ export function HomeScreen({navigation}: Props) {
                 <Text style={[styles.stepText, {color: c.ink}]}>−</Text>
               </Pressable>
               <Text
-                maxFontSizeMultiplier={1.2}
+                maxFontSizeMultiplier={1.5}
                 style={[styles.stepVal, {color: c.ink}]}>
                 {fmtDur(prefs.breakSec)}
               </Text>
@@ -513,34 +552,6 @@ export function HomeScreen({navigation}: Props) {
           </View>
         )}
 
-        {customOpen && (
-          <View style={[styles.stepper, {backgroundColor: c.glass, borderColor: c.line}]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Decrease custom time by ${customGranule} ${customGranule === 1 ? 'minute' : 'minutes'}. Long-press for 30 minutes.`}
-              hitSlop={16}
-              disabled={customSec <= 120}
-              onPress={() => adjustCustom(-1)}
-              onLongPress={() => adjustCustom(-1, 30)}
-              style={[styles.stepBtn, {opacity: customSec <= 120 ? 0 : 1}]}>
-              <Text style={[styles.stepText, {color: c.ink}]}>−</Text>
-            </Pressable>
-            <Text
-              maxFontSizeMultiplier={1.2}
-              style={[styles.stepVal, {color: c.ink}]}>
-              {fmtDur(customSec)}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Increase custom time by ${customGranule} ${customGranule === 1 ? 'minute' : 'minutes'}. Long-press for 30 minutes.`}
-              hitSlop={16}
-              onPress={() => adjustCustom(1)}
-              onLongPress={() => adjustCustom(1, 30)}
-              style={styles.stepBtn}>
-              <Text style={[styles.stepText, {color: c.ink}]}>+</Text>
-            </Pressable>
-          </View>
-        )}
 
       </ScrollView>
 
@@ -595,7 +606,14 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   scroll: {paddingBottom: 24},
-  hero: {paddingTop: 28, paddingBottom: 4},
+  hero: {paddingTop: 18, paddingBottom: 4},
+  setFor: {
+    fontFamily: FONTS.mono,
+    fontSize: 12,
+    letterSpacing: 3,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
   heroSub: {
     fontFamily: FONTS.body,
     fontSize: 14,
@@ -603,7 +621,7 @@ const styles = StyleSheet.create({
   },
   modes: {
     flexDirection: 'row',
-    marginTop: 26,
+    marginTop: 22,
     padding: 3,
     borderRadius: RADIUS,
     borderWidth: StyleSheet.hairlineWidth,
@@ -612,19 +630,32 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: TOUCH,
     borderRadius: RADIUS_INNER,
     borderWidth: StyleSheet.hairlineWidth,
   },
   modeText: {fontFamily: FONTS.display, fontSize: 16, fontWeight: '500'},
   durs: {flexDirection: 'row', gap: 8, marginTop: 12},
-  customBtn: {alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginTop: 4},
-  customText: {fontFamily: FONTS.body, fontSize: 14, fontWeight: '500'},
-  underline: {textDecorationLine: 'underline'},
+  customCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 64,
+    marginTop: 8,
+    paddingLeft: 16,
+    paddingRight: 8,
+    borderRadius: RADIUS,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  customLead: {flexDirection: 'row', alignItems: 'center', gap: 10},
+  customText: {fontFamily: FONTS.display, fontSize: 18, fontWeight: '500'},
+  customDot: {width: 6, height: 6, borderRadius: 3},
+  customHint: {fontFamily: FONTS.body, fontSize: 14, paddingRight: 8},
+  customSteps: {flexDirection: 'row', alignItems: 'center'},
   timerOnly: {alignItems: 'center'},
   tile: {
     flex: 1,
-    minHeight: 84,
+    minHeight: 88,
     borderRadius: RADIUS,
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 12,
@@ -655,7 +686,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     marginTop: 4,
   },
-  stepBtn: {padding: 12, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center'},
+  stepBtn: {padding: 12, minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center'},
   stepText: {fontFamily: FONTS.display, fontSize: 28},
   stepVal: {
     fontFamily: FONTS.mono,
@@ -671,11 +702,12 @@ const styles = StyleSheet.create({
     paddingLeft: 8,
   },
   breakSteps: {flexDirection: 'row', alignItems: 'center'},
-  section: {paddingTop: 26, paddingBottom: 6},
+  section: {paddingTop: 28, paddingBottom: 6},
   sectionTitle: {
-    fontFamily: FONTS.display,
-    fontSize: 24,
-    fontWeight: '500',
+    fontFamily: FONTS.mono,
+    fontSize: 12,
+    letterSpacing: 3,
+    fontWeight: '700',
   },
   emptyApps: {padding: 14},
   emptyBody: {

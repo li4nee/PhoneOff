@@ -103,7 +103,7 @@ export function Ambient({
                 height: size,
                 borderRadius: size / 2,
                 backgroundColor: c.aura,
-                opacity: dark ? 0.0075 : 0.01,
+                opacity: dark ? 0.017 : 0.014,
               },
             ]}
           />

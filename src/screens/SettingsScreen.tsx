@@ -301,8 +301,8 @@ const styles = StyleSheet.create({
   rowLabel: {fontFamily: FONTS.body, fontSize: 16},
   stepper: {flexDirection: 'row', alignItems: 'center', gap: 10},
   stepTouch: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: 48,
+    minHeight: 48,
     borderRadius: RADIUS,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   },
   themeBtn: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: RADIUS_INNER,

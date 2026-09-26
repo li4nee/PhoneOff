@@ -246,8 +246,8 @@ const styles = StyleSheet.create({
   permWhy: {fontFamily: FONTS.body, fontSize: 14, lineHeight: 20, marginTop: 4},
   permAction: {fontFamily: FONTS.body, fontSize: 14, fontWeight: '600'},
   permActionWrap: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: 48,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,

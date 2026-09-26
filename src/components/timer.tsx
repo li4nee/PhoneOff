@@ -7,9 +7,12 @@ import {getAppIcon} from '../native';
 export function BigTimer({
   seconds,
   size = 118,
+  quiet = false,
 }: {
   seconds: number;
   size?: number;
+  /** Setup preview, not a live countdown: recedes so it cannot be mistaken for one. */
+  quiet?: boolean;
 }) {
   const {c, dark} = useTheme();
   const h = Math.floor(seconds / 3600);
@@ -26,14 +29,7 @@ export function BigTimer({
       maxFontSizeMultiplier={1.25}
       style={[
         styles.timer,
-        {color: c.ink, fontSize: size, lineHeight: size * 1.04},
-        dark
-          ? {
-              textShadowColor: 'rgba(0,0,0,0.55)',
-              textShadowOffset: {width: 0, height: 2},
-              textShadowRadius: 14,
-            }
-          : null,
+        {color: quiet ? c.muted : c.ink, fontSize: size, lineHeight: size * 1.04},
       ]}>
       {text}
     </Text>

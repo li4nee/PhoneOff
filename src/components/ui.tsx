@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
   },
   hairline: {height: StyleSheet.hairlineWidth, width: '100%'},
   outline: {
-    minHeight: 44,
+    minHeight: 48,
     paddingHorizontal: 20,
     borderRadius: RADIUS,
     borderWidth: StyleSheet.hairlineWidth,
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   start: {
-    height: 62,
+    minHeight: 62,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: RADIUS,

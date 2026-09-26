@@ -6,6 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.text.format.DateFormat
+import android.util.TypedValue
+import java.util.Date
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -52,6 +58,7 @@ class PhoneOffBlockerService : AccessibilityService() {
     private var overlay: FrameLayout? = null
     private var remainingView: TextView? = null
     private var appView: TextView? = null
+    private var untilView: TextView? = null
     private val handler = Handler(Looper.getMainLooper())
 
     private val overlayTicker = object : Runnable {
@@ -61,7 +68,7 @@ class PhoneOffBlockerService : AccessibilityService() {
                 hideOverlay()
                 return
             }
-            remainingView?.text = Notify.formatDuration(state.remainingSec)
+            setRemaining(state.remainingSec)
             handler.postDelayed(this, 1000)
         }
     }
@@ -122,8 +129,9 @@ class PhoneOffBlockerService : AccessibilityService() {
         } catch (_: Exception) {
             pkg
         }
-        appView?.text = "$label is off limits"
-        remainingView?.text = Notify.formatDuration(state.remainingSec)
+        appView?.text = "$label stays off."
+        untilView?.text = "until " + DateFormat.getTimeFormat(this).format(Date(state.endsAt))
+        setRemaining(state.remainingSec)
         handler.removeCallbacks(overlayTicker)
         handler.post(overlayTicker)
     }
@@ -135,6 +143,7 @@ class PhoneOffBlockerService : AccessibilityService() {
         overlay = null
         remainingView = null
         appView = null
+        untilView = null
         if (wm != null && view != null) {
             try {
                 wm.removeView(view)
@@ -143,62 +152,120 @@ class PhoneOffBlockerService : AccessibilityService() {
         }
     }
 
-    private fun displayTypeface(): Typeface {
+    private fun setRemaining(sec: Long) {
+        val text = Notify.formatDuration(sec)
+        remainingView?.text = text
+        remainingView?.contentDescription = "$text remaining"
+    }
+
+    private fun dp(v: Int): Int =
+        TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP,
+            v.toFloat(),
+            resources.displayMetrics,
+        ).toInt()
+
+    private fun font(file: String, fallback: Typeface): Typeface {
         return try {
-            Typeface.createFromAsset(assets, "fonts/SpaceMono-Bold.ttf")
+            Typeface.createFromAsset(assets, "fonts/$file")
         } catch (_: Exception) {
-            Typeface.MONOSPACE
+            fallback
         }
     }
 
+    /** The app's top-edge phosphor glow (components/ambient.tsx) on true black. */
+    private fun ambientBackground(bg: Int): LayerDrawable {
+        val glow = GradientDrawable().apply {
+            gradientType = GradientDrawable.RADIAL_GRADIENT
+            setGradientCenter(0.5f, 0f)
+            gradientRadius = dp(380).toFloat()
+            colors = intArrayOf(
+                Color.parseColor("#34EDE9DE"),
+                Color.parseColor("#16EDE9DE"),
+                Color.parseColor("#00EDE9DE"),
+            )
+        }
+        return LayerDrawable(arrayOf(ColorDrawable(bg), glow))
+    }
+
+    /** Same tokens as the app's dark theme (src/theme.tsx DARK). */
     private fun buildOverlay(wm: WindowManager): FrameLayout {
         val ctx = this
-        val ink = Color.parseColor("#BBBBC7")
-        val muted = Color.parseColor("#807F8B")
+        val bg = Color.parseColor("#060606")
+        val ink = Color.parseColor("#E9E7E0")
+        val muted = Color.parseColor("#8C8C87")
         val accent = Color.parseColor("#00FF3C")
+        val mono = font("SpaceMono_bold.ttf", Typeface.MONOSPACE)
+        val display = font("SpaceGrotesk.ttf", Typeface.DEFAULT)
 
         val root = FrameLayout(ctx).apply {
-            setBackgroundColor(Color.parseColor("#08080A"))
+            background = ambientBackground(bg)
             isClickable = true
             isFocusable = true
+            accessibilityPaneTitle = "Phone Off. This app is blocked during focus."
+            accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         val column = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(64, 64, 64, 64)
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(28), dp(24), dp(28), dp(24))
         }
-        val eyebrow = TextView(ctx).apply {
+        val brand = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        val dot = android.view.View(ctx).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(accent)
+            }
+        }
+        brand.addView(dot, LinearLayout.LayoutParams(dp(8), dp(8)).apply { rightMargin = dp(12) })
+        brand.addView(TextView(ctx).apply {
             text = "PHONE OFF"
             setTextColor(muted)
-            textSize = 13f
-            typeface = displayTypeface()
-            gravity = Gravity.CENTER
-            letterSpacing = 0.35f
-        }
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            typeface = mono
+            letterSpacing = 0.3f
+        })
         val timer = TextView(ctx).apply {
             text = "--:--"
             setTextColor(ink)
-            textSize = 84f
-            typeface = displayTypeface()
+            typeface = mono
             gravity = Gravity.CENTER
-            setPadding(0, 32, 0, 8)
+            maxLines = 1
+            setPadding(0, dp(28), 0, dp(4))
+            setAutoSizeTextTypeUniformWithConfiguration(
+                40, 88, 2, TypedValue.COMPLEX_UNIT_SP,
+            )
         }
         val app = TextView(ctx).apply {
-            text = ""
-            setTextColor(muted)
-            textSize = 16f
+            setTextColor(ink)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+            typeface = display
             gravity = Gravity.CENTER
-            setPadding(0, 0, 0, 64)
+            setPadding(0, dp(12), 0, 0)
+        }
+        val until = TextView(ctx).apply {
+            setTextColor(muted)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, dp(48))
         }
         val focusBtn = Button(ctx).apply {
-            text = "BACK TO FOCUS"
-            setTextColor(Color.parseColor("#08080A"))
-            textSize = 15f
-            typeface = displayTypeface()
-            setBackgroundColor(ink)
-            setPadding(48, 28, 48, 28)
+            text = "Back to focus"
             isAllCaps = false
-            letterSpacing = 0.15f
+            setTextColor(Color.parseColor("#0A0A09"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            typeface = display
+            stateListAnimator = null
+            minHeight = dp(56)
+            minimumHeight = dp(56)
+            background = GradientDrawable().apply {
+                cornerRadius = dp(8).toFloat()
+                setColor(ink)
+            }
             setOnClickListener {
                 try {
                     performGlobalAction(GLOBAL_ACTION_HOME)
@@ -208,14 +275,16 @@ class PhoneOffBlockerService : AccessibilityService() {
             }
         }
         val endBtn = Button(ctx).apply {
-            text = "GO BACK TO END SESSION"
-            setTextColor(muted)
-            textSize = 13f
-            typeface = displayTypeface()
-            setBackgroundColor(Color.TRANSPARENT)
+            text = "Go back to end session"
             isAllCaps = false
-            letterSpacing = 0.15f
-            setPadding(0, 32, 0, 0)
+            setTextColor(muted)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            typeface = display
+            stateListAnimator = null
+            setBackgroundColor(Color.TRANSPARENT)
+            minHeight = dp(48)
+            minimumHeight = dp(48)
+            setPadding(dp(16), 0, dp(16), 0)
             setOnClickListener {
                 hideOverlay()
                 try {
@@ -229,11 +298,18 @@ class PhoneOffBlockerService : AccessibilityService() {
                 }
             }
         }
-        column.addView(eyebrow)
-        column.addView(timer)
-        column.addView(app)
-        column.addView(focusBtn)
-        column.addView(endBtn)
+        column.addView(brand)
+        column.addView(timer, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(150)))
+        column.addView(app, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        column.addView(until, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        column.addView(focusBtn, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        column.addView(endBtn, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8) })
         root.addView(column, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -241,6 +317,7 @@ class PhoneOffBlockerService : AccessibilityService() {
         ))
         remainingView = timer
         appView = app
+        untilView = until
         return root
     }
 }

@@ -19,7 +19,7 @@ import {
 } from '../native';
 import {summarizeBlocked} from '../apps';
 import type {RootStackParamList} from '../nav';
-import {BigTimer, ThinProgress} from '../components/timer';
+import {BigTimer} from '../components/timer';
 import {OutlineButton, Screen, StartButton, buzz} from '../components/ui';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Active'>;
@@ -271,9 +271,7 @@ export function ActiveScreen({navigation}: Props) {
 
         <View style={styles.center}>
           <BigTimer seconds={remaining} size={150} />
-          <View style={styles.progress}>
-            <ThinProgress fraction={fraction} />
-          </View>
+          <View style={styles.progress} />
           {isPomodoro && (
             <RoundDots current={finishedRounds} total={4} />
           )}
@@ -324,7 +322,7 @@ export function ActiveScreen({navigation}: Props) {
           accessibilityRole="button"
           accessibilityLabel="Keep going. Dismiss."
           onPress={dismissEnd}
-          style={styles.backdrop}>
+          style={[styles.backdrop, {backgroundColor: c.scrim}]}>
           <Pressable
             accessibilityLabel="End session early?"
             onPress={() => {}}
@@ -372,7 +370,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   center: {flex: 1, justifyContent: 'center'},
-  progress: {marginTop: 26, marginBottom: 14},
+  progress: {height: 22},
   dots: {flexDirection: 'row', gap: 10, marginBottom: 14},
   dot: {width: 7, height: 7, borderRadius: 4},
   meta: {
@@ -386,7 +384,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    minHeight: 44,
+    minHeight: 48,
     paddingHorizontal: 16,
     borderRadius: RADIUS,
     borderWidth: StyleSheet.hairlineWidth,
@@ -419,10 +417,9 @@ const styles = StyleSheet.create({
     marginRight: 2,
   },
   rulerBase: {height: StyleSheet.hairlineWidth, marginTop: 6},
-  hint: {fontFamily: FONTS.body, fontSize: 14, textAlign: 'center', opacity: 0.8},
+  hint: {fontFamily: FONTS.display, fontSize: 18, textAlign: 'center'},
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 40,

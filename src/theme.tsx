@@ -41,6 +41,8 @@ export interface Palette {
   auraCool: string;
   /** Deepening wash that settles the bottom of the ambient layer. */
   shade: string;
+  /** Dimmer behind modal sheets. */
+  scrim: string;
 }
 
 const LIGHT: Palette = {
@@ -65,6 +67,7 @@ const LIGHT: Palette = {
   aura: '#066E20',
   auraCool: 'rgba(22,23,27,0.0)',
   shade: 'rgba(22,23,27,0.0)',
+  scrim: 'rgba(20,20,22,0.45)',
 };
 
 /** Warm-white on true black. Green is a mark, never a surface. */
@@ -79,10 +82,10 @@ export const DARK: Palette = {
   accentStrong: '#00FF3C',
   onAccent: '#031203',
   card: '#0E0E0D',
-  line: 'rgba(237,233,222,0.12)',
-  lineStrong: 'rgba(237,233,222,0.30)',
-  glass: 'rgba(237,233,222,0.035)',
-  glassStrong: 'rgba(237,233,222,0.085)',
+  line: 'rgba(237,233,222,0.15)',
+  lineStrong: 'rgba(237,233,222,0.34)',
+  glass: 'rgba(237,233,222,0.055)',
+  glassStrong: 'rgba(237,233,222,0.11)',
   glassFaint: 'rgba(237,233,222,0.02)',
   glassPressed: 'rgba(237,233,222,0.13)',
   control: 'rgba(237,233,222,0.42)',
@@ -90,6 +93,7 @@ export const DARK: Palette = {
   aura: '#EDE9DE',
   auraCool: 'rgba(255,255,255,0)',
   shade: 'rgba(0,0,0,0.42)',
+  scrim: 'rgba(0,0,0,0.7)',
 };
 
 export const FONTS = {
@@ -131,6 +135,8 @@ export function useTheme(): Theme {
 
 /** One crisp radius, the TimeDrift 0.5rem. Circles and pills stay circles and pills. */
 export const RADIUS = 8;
+/** Minimum touch target (Android guideline). */
+export const TOUCH = 48;
 /** Inner radius for a control nested in a 3pt padded container of RADIUS. */
 export const RADIUS_INNER = 5;
 
