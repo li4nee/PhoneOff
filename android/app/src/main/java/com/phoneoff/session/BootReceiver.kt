@@ -3,41 +3,29 @@ package com.phoneoff.session
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 
-/** After a reboot: resume the timer if time remains, otherwise close the
- *  session out honestly with a completion notice. */
+/**
+ * Picks a session back up whenever Android may have dropped it: after a reboot,
+ * after Phone Off is updated or reinstalled, and when the clock is changed.
+ * Time that passed meanwhile is honoured, phase by phase.
+ */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        if (intent?.action != Intent.ACTION_BOOT_COMPLETED &&
-            intent?.action != "android.intent.action.QUICKBOOT_POWERON"
-        ) return
-        val state = SessionStore.load(context) ?: return
-        Notify.ensureChannels(context)
-        if (state.remainingSec <= 0) {
-            SessionStore.clear(context)
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-            try {
-                nm.notify(Notify.ID_DONE, Notify.done(context, true, true, "Your session ended while the phone was off."))
-            } catch (_: Exception) {
-            }
-            return
+        when (intent?.action) {
+            Intent.ACTION_BOOT_COMPLETED,
+            "android.intent.action.QUICKBOOT_POWERON",
+            "com.htc.intent.action.QUICKBOOT_POWERON",
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED -> Unit
+            else -> return
         }
+        // Even with no session running: an update or reboot may have dropped the binding.
+        com.phoneoff.notify.PhoneOffNotifierService.rebindIfNeeded(context)
         try {
-            val svc = Intent(context, FocusSessionService::class.java).apply {
-                action = FocusSessionService.ACTION_START
-            }
-            if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(svc)
-            else context.startService(svc)
+            if (!SessionStore.isActive(context)) return
+            val r = SessionEngine.reconcile(context)
+            if (r != null) SessionEngine.ensureService(context)
         } catch (_: Exception) {
-            // System refused a background start — end the session rather than
-            // pretending it is still enforced.
-            SessionStore.clear(context)
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-            try {
-                nm.notify(Notify.ID_DONE, Notify.done(context, true, true, "Your session was interrupted by the restart."))
-            } catch (_: Exception) {
-            }
         }
     }
 }

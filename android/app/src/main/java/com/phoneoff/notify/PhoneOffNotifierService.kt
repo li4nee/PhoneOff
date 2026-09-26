@@ -27,6 +27,24 @@ class PhoneOffNotifierService : NotificationListenerService() {
         private const val TAG = "PhoneOffNotifier"
         const val ACTION_SWEEP = "com.phoneoff.action.SWEEP_NOTIFICATIONS"
 
+        @Volatile
+        var connected = false
+
+        /**
+         * Android does not always re-bind a notification listener after an app
+         * update, a reboot or an OEM cleanup. If access is granted but we are not
+         * connected, ask the system to bind us again. Safe to call any time.
+         */
+        fun rebindIfNeeded(ctx: Context) {
+            try {
+                if (connected || !isEnabled(ctx)) return
+                if (android.os.Build.VERSION.SDK_INT >= 24) {
+                    requestRebind(ComponentName(ctx, PhoneOffNotifierService::class.java))
+                }
+            } catch (_: Exception) {
+            }
+        }
+
         fun isEnabled(ctx: Context): Boolean {
             return try {
                 val expected = ComponentName(ctx, PhoneOffNotifierService::class.java)
@@ -54,6 +72,7 @@ class PhoneOffNotifierService : NotificationListenerService() {
     private var receiverRegistered = false
 
     override fun onListenerConnected() {
+        connected = true
         if (!receiverRegistered) {
             try {
                 ContextCompat.registerReceiver(
@@ -87,16 +106,36 @@ class PhoneOffNotifierService : NotificationListenerService() {
 
     private fun dismiss(sbn: StatusBarNotification) {
         try {
-            cancelNotification(sbn.key)
-            Log.d(TAG, "cancelled ${sbn.packageName} id=${sbn.id} key=${sbn.key}")
+            if (sbn.isClearable) {
+                cancelNotification(sbn.key)
+                Log.d(TAG, "cancelled ${sbn.packageName} id=${sbn.id}")
+            } else {
+                // Ongoing alerts cannot be cancelled; hide them until focus ends.
+                val end = SessionStore.load(this)?.endsAt ?: return
+                val ms = (end - System.currentTimeMillis()).coerceAtLeast(1_000L)
+                snoozeNotification(sbn.key, ms)
+                Log.d(TAG, "snoozed ${sbn.packageName} id=${sbn.id}")
+            }
         } catch (e: Exception) {
-            Log.w(TAG, "cancel failed for ${sbn.packageName}", e)
+            Log.w(TAG, "could not hide ${sbn.packageName}", e)
         }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {}
 
+    /** Android sometimes drops the binding (OEM cleaners, updates). Ask for it back. */
+    override fun onListenerDisconnected() {
+        connected = false
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 24) {
+                requestRebind(ComponentName(this, PhoneOffNotifierService::class.java))
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     override fun onDestroy() {
+        connected = false
         if (receiverRegistered) {
             try {
                 unregisterReceiver(sweepReceiver)

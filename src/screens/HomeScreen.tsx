@@ -117,6 +117,8 @@ export function HomeScreen({navigation}: Props) {
   });
   const [mode, setMode] = useState(prefs.mode);
   const [blockingOn, setBlockingOn] = useState(false);
+  /** Notification access is granted but the phone is not letting the silencer run. */
+  const [silencerDown, setSilencerDown] = useState(false);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState(false);
   const askedNotifications = useRef(false);
@@ -162,6 +164,17 @@ export function HomeScreen({navigation}: Props) {
     setCustomOpen(!PRESETS.includes(v));
   };
 
+  const checkSilencer = () => {
+    caps
+      .isNotificationAccessEnabled()
+      .then(async granted => {
+        // Give Android a moment to bind after the request to rebind.
+        const ok = granted ? await caps.isNotificationSilencerConnected() : true;
+        setSilencerDown(granted && !ok);
+      })
+      .catch(() => {});
+  };
+
   useFocusEffect(
     useCallback(() => {
       getSessionState().then(s => {
@@ -170,6 +183,7 @@ export function HomeScreen({navigation}: Props) {
         }
       });
       caps.isAccessibilityEnabled().then(setBlockingOn).catch(() => {});
+      checkSilencer();
       getInstalledApps()
         .then(list => {
           const m = new Map<string, string>();
@@ -185,6 +199,7 @@ export function HomeScreen({navigation}: Props) {
     const sub = AppState.addEventListener('change', s => {
       if (s === 'active') {
         caps.isAccessibilityEnabled().then(setBlockingOn).catch(() => {});
+        checkSilencer();
       }
     });
     return () => sub.remove();
@@ -403,6 +418,30 @@ export function HomeScreen({navigation}: Props) {
                 <Text style={[styles.statusCta, {color: c.ink}]}>Turn on →</Text>
               )}
             </Pressable>
+          {silencerDown && prefs.blocked.length > 0 && (
+            <>
+              <View style={[styles.cardRule, {backgroundColor: c.line}]} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Alerts from blocked apps can still get through. Your phone is stopping Phone Off from running. Open the fix."
+                onPress={() => {
+                  buzz();
+                  nav.navigate('Permissions');
+                }}
+                style={({pressed}) => [
+                  styles.status,
+                  {backgroundColor: pressed ? c.glassPressed : 'transparent'},
+                ]}>
+                <View
+                  style={[styles.statusDot, {borderColor: c.muted, borderWidth: 1.5}]}
+                />
+                <Text style={[styles.statusText, styles.silencerText, {color: c.ink}]}>
+                  Alerts can still get through
+                </Text>
+                <Text style={[styles.statusCta, {color: c.ink}]}>Fix →</Text>
+              </Pressable>
+            </>
+          )}
           </View>
           {confirmTimerOnly && (
             <Text style={[styles.checkWarn, {color: c.ink}]}>
@@ -753,6 +792,7 @@ const styles = StyleSheet.create({
   },
   statusDot: {width: 10, height: 10, borderRadius: 5},
   statusText: {fontFamily: FONTS.body, fontSize: 16},
+  silencerText: {flexShrink: 1},
   checkWarn: {
     fontFamily: FONTS.body,
     fontSize: 14,

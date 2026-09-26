@@ -1,7 +1,5 @@
 package com.phoneoff.session
 
-import android.app.AlarmManager
-import android.app.PendingIntent
 import android.app.Service
 import android.app.usage.UsageStatsManager
 import android.content.Context
@@ -13,7 +11,6 @@ import android.os.Looper
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import com.phoneoff.MainApplication
-import com.phoneoff.notify.PhoneOffNotifierService
 
 /**
  * Owns the countdown. Runs as a foreground service so the timer survives the app
@@ -65,99 +62,104 @@ class FocusSessionService : Service() {
 
     private val ticker = object : Runnable {
         override fun run() {
-            tick()
+            try {
+                tick()
+            } catch (_: Exception) {
+            }
             handler.postDelayed(this, 1000)
         }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    /** Tell the notification silencer to clear already-posted blocked alerts. */
-    private fun sweepNotifications() {
-        try {
-            sendBroadcast(
-                Intent(PhoneOffNotifierService.ACTION_SWEEP).setPackage(packageName),
-            )
+    /**
+     * Must run first whenever we were started with startForegroundService, even
+     * if the session turns out to be over, or Android kills the app for it.
+     */
+    private fun enterForeground(): Boolean {
+        return try {
+            Notify.ensureChannels(this)
+            val state = SessionStore.load(this)
+            val notification = if (state != null) Notify.ongoing(this, state) else Notify.placeholder(this)
+            if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(Notify.ID_ONGOING, notification,
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            } else {
+                startForeground(Notify.ID_ONGOING, notification)
+            }
+            true
         } catch (_: Exception) {
+            false
         }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_COMPLETE -> {
-                // From the backup alarm: finish without needing the foreground state.
-                complete(reason = "alarm")
-                return START_NOT_STICKY
-            }
             ACTION_STOP -> {
-                stopSession()
+                SessionEngine.stop(this)
+                try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Exception) { }
+                stopSelf()
                 return START_NOT_STICKY
             }
             ACTION_SKIP -> {
+                enterForeground()
                 if (SessionStore.advance(this)) {
                     val next = SessionStore.load(this)
-                    if (next == null) {
-                        stopSelf()
-                        return START_NOT_STICKY
+                    if (next != null) {
+                        SessionEngine.scheduleAlarm(this, next.endsAt)
+                        refreshOngoing(next)
+                        emit(this, EVENT_PHASE, statePayload(next))
+                        SessionEngine.sweepNotifications(this)
+                        startTicker()
+                        return START_STICKY
                     }
-                    scheduleBackupAlarm(next.endsAt)
-                    refreshOngoing(next)
-                    emit(this, EVENT_PHASE, statePayload(next))
-                    sweepNotifications()
-                } else {
-                    complete(reason = "skipped")
                 }
-                return START_STICKY
+                SessionEngine.complete(this, "skipped")
+                try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Exception) { }
+                stopSelf()
+                return START_NOT_STICKY
             }
             else -> {
-                val state = SessionStore.load(this)
-                if (state == null) {
+                // START, or the alarm (ACTION_COMPLETE): both mean "check the clock".
+                val foreground = enterForeground()
+                val r = SessionEngine.reconcile(this)
+                if (r == null) {
+                    try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Exception) { }
                     stopSelf()
                     return START_NOT_STICKY
                 }
-                Notify.ensureChannels(this)
-                try {
-                    if (Build.VERSION.SDK_INT >= 29) {
-                        startForeground(Notify.ID_ONGOING, Notify.ongoing(this, state),
-                            android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-                    } else {
-                        startForeground(Notify.ID_ONGOING, Notify.ongoing(this, state))
-                    }
-                } catch (_: Exception) {
-                    // Could not go foreground (e.g. background start after reboot).
+                if (!foreground) {
+                    // Could not go foreground. The session is clock-driven, so it
+                    // still stands; this service just cannot show the countdown.
                     stopSelf()
                     return START_NOT_STICKY
                 }
-                scheduleBackupAlarm(state.endsAt)
-                handler.removeCallbacks(ticker)
-                tickCount = 0
-                handler.post(ticker)
-                sweepNotifications()
+                SessionEngine.sweepNotifications(this)
+                startTicker()
                 return START_STICKY
             }
         }
     }
 
+    private fun startTicker() {
+        handler.removeCallbacks(ticker)
+        tickCount = 0
+        handler.post(ticker)
+    }
+
     private fun tick() {
-        val state = SessionStore.load(this) ?: run { stopSelf(); return }
-        tickCount++
-        if (state.remainingSec <= 0) {
-            if (SessionStore.advance(this)) {
-                val next = SessionStore.load(this) ?: run { stopSelf(); return }
-                scheduleBackupAlarm(next.endsAt)
-                refreshOngoing(next)
-                emit(this, EVENT_PHASE, statePayload(next))
-                sweepNotifications()
-            } else {
-                complete(reason = "finished")
-            }
+        val r = SessionEngine.reconcile(this, reschedule = false)
+        if (r == null) {
+            try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Exception) { }
+            stopSelf()
             return
         }
-        if (tickCount % 1 == 0) {
-            refreshOngoing(state)
-            emit(this, EVENT_TICK, statePayload(state))
+        tickCount++
+        emit(this, EVENT_TICK, statePayload(r.state))
+        if (tickCount % 5 == 0) fallbackNudge(r.state)
+        if (tickCount % 15 == 0 && r.state.blockedApps.isNotEmpty()) {
+            com.phoneoff.notify.PhoneOffNotifierService.rebindIfNeeded(this)
         }
-        if (tickCount % 5 == 0) fallbackNudge(state)
     }
 
     private fun refreshOngoing(state: SessionState) {
@@ -198,80 +200,6 @@ class FocusSessionService : Service() {
             // Usage access revoked — stay quiet and keep the timer running.
         } catch (_: Exception) {
         }
-    }
-
-    private fun scheduleBackupAlarm(endsAt: Long) {
-        try {
-            val am = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            val intent = Intent(this, SessionAlarmReceiver::class.java).apply { action = ACTION_COMPLETE }
-            val pi = PendingIntent.getBroadcast(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            if (Build.VERSION.SDK_INT >= 31 && am.canScheduleExactAlarms()) {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endsAt + 1_500, pi)
-            } else {
-                try {
-                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endsAt + 1_500, pi)
-                } catch (_: SecurityException) {
-                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endsAt + 1_500, pi)
-                }
-            }
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun cancelBackupAlarm() {
-        try {
-            val am = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            val intent = Intent(this, SessionAlarmReceiver::class.java).apply { action = ACTION_COMPLETE }
-            val pi = PendingIntent.getBroadcast(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            am.cancel(pi)
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun sessionSummary(): String {
-        val phases = SessionStore.phases(this)
-        val focusTotal = phases.filter { it.type == "focus" }.sumOf { it.seconds }
-        if (focusTotal <= 0) return "Your phone is yours again."
-        val h = focusTotal / 3600
-        val m = (focusTotal % 3600) / 60
-        val dur = if (h > 0 && m > 0) "${h}h ${m}m" else if (h > 0) "${h}h" else "${m} min"
-        return "$dur complete. Your phone is yours again."
-    }
-
-    private fun complete(reason: String) {
-        val summary = sessionSummary()
-        val state = SessionStore.load(this)
-        val sound = state?.sound ?: true
-        val vibration = state?.vibration ?: true
-        SessionStore.clear(this)
-        SessionStore.saveLastResult(this, summary)
-        cancelBackupAlarm()
-        try {
-            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-            nm.cancel(Notify.ID_ONGOING)
-            nm.cancel(Notify.ID_NUDGE)
-            nm.notify(Notify.ID_DONE, Notify.done(this, sound, vibration, summary))
-        } catch (_: Exception) {
-        }
-        emit(this, EVENT_COMPLETE, Arguments.createMap().apply {
-            putString("reason", reason)
-            putString("summary", summary)
-        })
-        try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Exception) { }
-        stopSelf()
-    }
-
-    private fun stopSession() {
-        SessionStore.clear(this)
-        cancelBackupAlarm()
-        try {
-            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-            nm.cancel(Notify.ID_ONGOING)
-            nm.cancel(Notify.ID_NUDGE)
-        } catch (_: Exception) {
-        }
-        try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Exception) { }
-        stopSelf()
     }
 
     override fun onDestroy() {

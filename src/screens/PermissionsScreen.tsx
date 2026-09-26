@@ -9,6 +9,25 @@ import {OutlineButton, Screen, TextAction} from '../components/ui';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Permissions'>;
 
+/** Makers whose own task killers are known to stop background services. */
+const AGGRESSIVE_MAKERS = [
+  'xiaomi',
+  'redmi',
+  'poco',
+  'oppo',
+  'realme',
+  'oneplus',
+  'vivo',
+  'iqoo',
+  'huawei',
+  'honor',
+  'samsung',
+  'asus',
+  'tecno',
+  'infinix',
+  'itel',
+];
+
 interface CardProps {
   title: string;
   badge: string;
@@ -84,6 +103,11 @@ export function PermissionsScreen({navigation}: Props) {
   const [listener, setListener] = useState<boolean | null>(null);
   const [battery, setBattery] = useState<boolean | null>(null);
   const [notifHint, setNotifHint] = useState(false);
+  const [maker, setMaker] = useState('');
+
+  useEffect(() => {
+    caps.getManufacturer().then(setMaker).catch(() => {});
+  }, []);
 
   const refresh = useCallback(() => {
     caps.hasPostNotifications().then(setNotifs).catch(() => setNotifs(null));
@@ -199,6 +223,20 @@ export function PermissionsScreen({navigation}: Props) {
           actionLabel="Open battery settings"
           onAction={caps.openBatterySettings}
         />
+
+        {AGGRESSIVE_MAKERS.some(m => maker.includes(m)) && (
+          <PermissionCard
+            title="Keep running in the background"
+            badge="Recommended on your phone"
+            granted={null}
+            why="Your phone's maker adds its own app cleaner on top of Android. It can stop Phone Off's timer and blocker mid-session, even with every permission above allowed."
+            does="Opens your phone's own page where you can allow Phone Off to start and run in the background."
+            never="Never runs anything when you are not in a session."
+            skip="You may skip this, but if blocking stops working during a session, this is the fix."
+            actionLabel="Open background settings"
+            onAction={caps.openAutostartSettings}
+          />
+        )}
 
         <View style={[styles.note, {borderColor: c.line}]}>
           <Text style={[styles.noteTitle, {color: c.ink}]}>

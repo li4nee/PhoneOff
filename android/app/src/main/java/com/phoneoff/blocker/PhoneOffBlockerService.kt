@@ -63,19 +63,34 @@ class PhoneOffBlockerService : AccessibilityService() {
 
     private val overlayTicker = object : Runnable {
         override fun run() {
-            val state = SessionStore.load(this@PhoneOffBlockerService)
-            if (state == null || state.phaseType != "focus") {
+            try {
+                val state = SessionStore.load(this@PhoneOffBlockerService)
+                if (state == null || state.phaseType != "focus") {
+                    hideOverlay()
+                    return
+                }
+                setRemaining(state.remainingSec)
+                handler.postDelayed(this, 1000)
+            } catch (_: Throwable) {
                 hideOverlay()
-                return
             }
-            setRemaining(state.remainingSec)
-            handler.postDelayed(this, 1000)
         }
     }
 
     override fun onServiceConnected() {}
 
+    private var shownAt = 0L
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        // An uncaught exception here marks the whole service "crashed" and Android
+        // stops delivering events until the person toggles it off and on.
+        try {
+            handleEvent(event)
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun handleEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
         if (pkg == packageName) {
@@ -83,7 +98,14 @@ class PhoneOffBlockerService : AccessibilityService() {
             return
         }
         val blocked = SessionStore.currentlyBlocked(this)
-        if (!blocked.contains(pkg)) return
+        if (!blocked.contains(pkg)) {
+            // The person moved on (recents, another app) after the overlay had
+            // its moment: never leave a screen-covering view with no way out.
+            if (overlay != null && System.currentTimeMillis() - shownAt > 1500 && !isSystemChrome(pkg)) {
+                hideOverlay()
+            }
+            return
+        }
         // Cover the blocked app immediately, then send it to the background.
         showOverlay(pkg)
         try {
@@ -91,6 +113,11 @@ class PhoneOffBlockerService : AccessibilityService() {
         } catch (_: Exception) {
         }
     }
+
+    /** Status bar, keyboard and pop-ups report their own package; they are not "leaving". */
+    private fun isSystemChrome(pkg: String): Boolean =
+        pkg == "com.android.systemui" || pkg == "android" ||
+            pkg.contains("inputmethod") || pkg.contains("keyboard")
 
     override fun onInterrupt() {
         hideOverlay()
@@ -108,7 +135,11 @@ class PhoneOffBlockerService : AccessibilityService() {
         if (!state.blockedApps.contains(pkg)) return
         val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         if (overlay == null) {
-            overlay = buildOverlay(wm)
+            overlay = try {
+                buildOverlay(wm)
+            } catch (_: Throwable) {
+                return
+            }
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -132,6 +163,7 @@ class PhoneOffBlockerService : AccessibilityService() {
         appView?.text = "$label stays off."
         untilView?.text = "until " + DateFormat.getTimeFormat(this).format(Date(state.endsAt))
         setRemaining(state.remainingSec)
+        shownAt = System.currentTimeMillis()
         handler.removeCallbacks(overlayTicker)
         handler.post(overlayTicker)
     }

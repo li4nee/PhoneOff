@@ -67,31 +67,49 @@ object Notify {
         return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
     }
 
+    /** The countdown is drawn by the system (chronometer), so it keeps running
+     *  even if the timer service is frozen or killed. */
     fun ongoing(ctx: Context, state: SessionState): Notification {
-        val left = formatDuration(state.remainingSec)
-        val text = if (state.phaseType == "focus") {
-            val n = state.blockedApps.size
-            val apps = if (n == 1) "1 app off" else "$n apps off"
-            "$left left · $apps"
-        } else {
-            "Break · back in $left"
+        val focus = state.phaseType == "focus"
+        val n = state.blockedApps.size
+        val text = when {
+            !focus -> "Break. Everything is available."
+            n == 0 -> "Timer only"
+            n == 1 -> "1 app off"
+            else -> "$n apps off"
         }
         return NotificationCompat.Builder(ctx, CH_ONGOING)
-            .setContentTitle(if (state.phaseType == "focus") "Phone Off · Focus" else "Phone Off · Break")
+            .setContentTitle(if (focus) "Phone Off · Focus" else "Phone Off · Break")
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_stat_phoneoff)
             .setContentIntent(openAppIntent(ctx))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setShowWhen(false)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .setWhen(state.endsAt)
+            .setShowWhen(true)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .build()
+    }
+
+    /** Shown for the instant between starting the service and reading the session. */
+    fun placeholder(ctx: Context): Notification {
+        return NotificationCompat.Builder(ctx, CH_ONGOING)
+            .setContentTitle("Phone Off")
+            .setContentText("Checking your session…")
+            .setSmallIcon(R.drawable.ic_stat_phoneoff)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
             .build()
     }
 
     fun done(ctx: Context, sound: Boolean, vibration: Boolean, summary: String): Notification {
         val channel = if (sound) CH_DONE_SOUND else CH_DONE_QUIET
         val builder = NotificationCompat.Builder(ctx, channel)
-            .setContentTitle("Time's up")
+            .setContentTitle("Session complete")
             .setContentText(summary.ifBlank { "Your phone is yours again." })
             .setSmallIcon(R.drawable.ic_stat_phoneoff)
             .setContentIntent(openAppIntent(ctx))
@@ -104,7 +122,7 @@ object Notify {
 
     fun nudge(ctx: Context, appLabel: String, left: String): Notification {
         return NotificationCompat.Builder(ctx, CH_NUDGE)
-            .setContentTitle("$appLabel is off limits")
+            .setContentTitle("$appLabel stays off")
             .setContentText("Back in $left. Your phone can wait.")
             .setSmallIcon(R.drawable.ic_stat_phoneoff)
             .setContentIntent(openAppIntent(ctx))

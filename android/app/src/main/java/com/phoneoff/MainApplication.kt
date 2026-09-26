@@ -26,6 +26,7 @@ class MainApplication : Application(), ReactApplication {
   override fun onCreate() {
     super.onCreate()
     Notify.ensureChannels(this)
+    com.phoneoff.notify.PhoneOffNotifierService.rebindIfNeeded(this)
     loadReactNative(this)
   }
 }

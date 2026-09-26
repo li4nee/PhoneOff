@@ -24,6 +24,7 @@ import com.facebook.react.modules.core.PermissionListener
 import com.phoneoff.blocker.PhoneOffBlockerService
 import com.phoneoff.notify.PhoneOffNotifierService
 import com.phoneoff.session.FocusSessionService
+import com.phoneoff.session.SessionEngine
 import com.phoneoff.session.SessionStore
 
 @ReactModule(name = "PhoneOffSession")
@@ -40,19 +41,26 @@ class SessionModule(private val reactContext: ReactApplicationContext) :
     @ReactMethod
     fun ensureService(promise: Promise) {
         try {
+            // Also revive the notification silencer if Android dropped its binding.
+            try {
+                if (PhoneOffNotifierService.isEnabled(reactContext) && Build.VERSION.SDK_INT >= 24) {
+                    android.service.notification.NotificationListenerService.requestRebind(
+                        ComponentName(reactContext, PhoneOffNotifierService::class.java),
+                    )
+                }
+            } catch (_: Exception) {
+            }
             if (!SessionStore.isActive(reactContext)) {
                 promise.resolve(false)
                 return
             }
-            val svc = Intent(reactContext, FocusSessionService::class.java).apply {
-                action = FocusSessionService.ACTION_START
+            // Closes out a session whose time ran out while the app was away.
+            val live = SessionEngine.reconcile(reactContext)
+            if (live == null) {
+                promise.resolve(false)
+                return
             }
-            if (Build.VERSION.SDK_INT >= 26) {
-                reactContext.startForegroundService(svc)
-            } else {
-                reactContext.startService(svc)
-            }
-            promise.resolve(true)
+            promise.resolve(SessionEngine.ensureService(reactContext))
         } catch (e: Exception) {
             promise.reject("ENSURE_FAILED", e.message ?: "Could not start service.")
         }
@@ -75,14 +83,9 @@ class SessionModule(private val reactContext: ReactApplicationContext) :
             }
             val endsAt = System.currentTimeMillis() + firstSec * 1000L
             SessionStore.save(reactContext, planJson, 0, endsAt, firstSec, sound, vibration)
-            val svc = Intent(reactContext, FocusSessionService::class.java).apply {
-                action = FocusSessionService.ACTION_START
-            }
-            if (Build.VERSION.SDK_INT >= 26) {
-                reactContext.startForegroundService(svc)
-            } else {
-                reactContext.startService(svc)
-            }
+            // Alarm first: the session ends on time even if the service never starts.
+            SessionEngine.scheduleAlarm(reactContext, endsAt)
+            SessionEngine.ensureService(reactContext)
             promise.resolve(true)
         } catch (e: Exception) {
             promise.reject("START_FAILED", e.message ?: "Could not start session.")
@@ -91,11 +94,7 @@ class SessionModule(private val reactContext: ReactApplicationContext) :
     @ReactMethod
     fun endSession(promise: Promise) {
         try {
-            SessionStore.clear(reactContext)
-            val svc = Intent(reactContext, FocusSessionService::class.java).apply {
-                action = FocusSessionService.ACTION_STOP
-            }
-            reactContext.startService(svc)
+            SessionEngine.stop(reactContext)
             promise.resolve(true)
         } catch (e: Exception) {
             promise.reject("STOP_FAILED", e.message ?: "Could not stop session.")
@@ -112,7 +111,11 @@ class SessionModule(private val reactContext: ReactApplicationContext) :
             val svc = Intent(reactContext, FocusSessionService::class.java).apply {
                 action = FocusSessionService.ACTION_SKIP
             }
-            reactContext.startService(svc)
+            if (Build.VERSION.SDK_INT >= 26) {
+                reactContext.startForegroundService(svc)
+            } else {
+                reactContext.startService(svc)
+            }
             promise.resolve(true)
         } catch (e: Exception) {
             promise.reject("SKIP_FAILED", e.message ?: "Could not skip phase.")
@@ -138,7 +141,10 @@ class SessionModule(private val reactContext: ReactApplicationContext) :
     }
 
     @ReactMethod
-    fun getSessionState(promise: Promise) {        try {
+    fun getSessionState(promise: Promise) {
+        try {
+            // Clock first: finishes an expired session and advances stale phases.
+            SessionEngine.reconcile(reactContext, reschedule = false)
             val state = SessionStore.load(reactContext)
             if (state == null) {
                 promise.resolve(Arguments.createMap().apply { putBoolean("active", false) })
@@ -184,6 +190,13 @@ class SessionModule(private val reactContext: ReactApplicationContext) :
     @ReactMethod
     fun isNotificationAccessEnabled(promise: Promise) {
         promise.resolve(PhoneOffNotifierService.isEnabled(reactContext))
+    }
+
+    /** Access is granted AND Android has actually bound the silencer to us. */
+    @ReactMethod
+    fun isNotificationSilencerConnected(promise: Promise) {
+        PhoneOffNotifierService.rebindIfNeeded(reactContext)
+        promise.resolve(PhoneOffNotifierService.connected)
     }
 
     @ReactMethod
@@ -386,6 +399,55 @@ class SessionModule(private val reactContext: ReactApplicationContext) :
                 })
             }
             promise.resolve(true)
+        } catch (e: Exception) {
+            promise.reject("OPEN_FAILED", e.message)
+        }
+    }
+
+    // ---------- vendor battery / autostart pages ----------
+
+    /** Lowercase maker name, so the UI can say whether a vendor page exists. */
+    @ReactMethod
+    fun getManufacturer(promise: Promise) {
+        promise.resolve(Build.MANUFACTURER.lowercase())
+    }
+
+    /**
+     * Opens the maker's own "autostart" / "app launch" page where one exists
+     * (Xiaomi, Oppo, Realme, Vivo, Huawei, Honor, Samsung, OnePlus, Asus).
+     * Falls back to Phone Off's App info page. Never throws.
+     */
+    @ReactMethod
+    fun openAutostartSettings(promise: Promise) {
+        val candidates = listOf(
+            "com.miui.securitycenter" to "com.miui.permcenter.autostart.AutoStartManagementActivity",
+            "com.coloros.safecenter" to "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+            "com.coloros.safecenter" to "com.coloros.safecenter.startupapp.StartupAppListActivity",
+            "com.oppo.safe" to "com.oppo.safe.permission.startup.StartupAppListActivity",
+            "com.iqoo.secure" to "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity",
+            "com.vivo.permissionmanager" to "com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
+            "com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            "com.huawei.systemmanager" to "com.huawei.systemmanager.optimize.process.ProtectActivity",
+            "com.samsung.android.lool" to "com.samsung.android.sm.battery.ui.BatteryActivity",
+            "com.oneplus.security" to "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity",
+            "com.asus.mobilemanager" to "com.asus.mobilemanager.autostart.AutoStartActivity",
+        )
+        for ((pkg, cls) in candidates) {
+            try {
+                val intent = Intent().setComponent(ComponentName(pkg, cls))
+                if (intent.resolveActivity(reactContext.packageManager) != null) {
+                    openIntent(intent)
+                    promise.resolve(true)
+                    return
+                }
+            } catch (_: Exception) {
+            }
+        }
+        try {
+            openIntent(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:${reactContext.packageName}")
+            })
+            promise.resolve(false)
         } catch (e: Exception) {
             promise.reject("OPEN_FAILED", e.message)
         }

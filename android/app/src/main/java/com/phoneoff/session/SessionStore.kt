@@ -84,27 +84,68 @@ object SessionStore {
         }
     }
 
+    /**
+     * The session as it is *right now*, computed from the clock rather than from
+     * whatever a service last wrote. Phases whose end time has passed are
+     * skipped (chained end to end, so no drift), which means blocking and the
+     * UI stay correct even if the timer service was killed. Returns null when
+     * idle or when every phase has already run out (see [isExpired]).
+     */
     fun load(ctx: Context): SessionState? {
         val p = prefs(ctx.applicationContext)
         if (!p.getBoolean(K_ACTIVE, false)) return null
         val list = phases(ctx)
         if (list.isEmpty()) return null
-        val index = p.getInt(K_INDEX, 0).coerceIn(0, list.size - 1)
+        val now = System.currentTimeMillis()
+        var index = p.getInt(K_INDEX, 0).coerceIn(0, list.size - 1)
+        var endsAt = p.getLong(K_ENDS_AT, 0L)
+        var total = p.getInt(K_PHASE_TOTAL, list[index].seconds)
+        while (now >= endsAt) {
+            if (index + 1 >= list.size) return null
+            index++
+            total = list[index].seconds
+            endsAt += total * 1000L
+        }
         val phase = list[index]
-        val endsAt = p.getLong(K_ENDS_AT, 0L)
-        val remaining = ((endsAt - System.currentTimeMillis()) / 1000L).coerceAtLeast(0L)
+        val remaining = ((endsAt - now) / 1000L).coerceAtLeast(0L)
         return SessionState(
             active = true,
             phaseIndex = index,
             phaseCount = list.size,
             phaseType = phase.type,
-            phaseTotalSec = p.getInt(K_PHASE_TOTAL, phase.seconds),
+            phaseTotalSec = total,
             endsAt = endsAt,
             remainingSec = remaining,
             blockedApps = if (phase.type == "focus") phase.apps else emptyList(),
             sound = p.getBoolean(K_SOUND, true),
             vibration = p.getBoolean(K_VIBRATION, true),
         )
+    }
+
+    /** A session was started and its last phase has run out, but nobody has closed it out yet. */
+    fun isExpired(ctx: Context): Boolean =
+        isActive(ctx) && phases(ctx).isNotEmpty() && load(ctx) == null
+
+    fun storedIndex(ctx: Context): Int =
+        prefs(ctx.applicationContext).getInt(K_INDEX, 0)
+
+    fun soundOn(ctx: Context): Boolean =
+        prefs(ctx.applicationContext).getBoolean(K_SOUND, true)
+
+    fun vibrationOn(ctx: Context): Boolean =
+        prefs(ctx.applicationContext).getBoolean(K_VIBRATION, true)
+
+    /** Write the clock-derived phase back to storage. True when the phase moved on. */
+    fun normalize(ctx: Context): Boolean {
+        val state = load(ctx) ?: return false
+        val p = prefs(ctx.applicationContext)
+        if (p.getInt(K_INDEX, 0) == state.phaseIndex) return false
+        p.edit()
+            .putInt(K_INDEX, state.phaseIndex)
+            .putLong(K_ENDS_AT, state.endsAt)
+            .putInt(K_PHASE_TOTAL, state.phaseTotalSec)
+            .apply()
+        return true
     }
 
     /** Move to the next phase. Returns false when there are no more phases. */

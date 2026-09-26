@@ -147,6 +147,13 @@ export const caps = {
       return false;
     }
   },
+  isNotificationSilencerConnected: async (): Promise<boolean> => {
+    try {
+      return !!(await session.isNotificationSilencerConnected());
+    } catch {
+      return true;
+    }
+  },
   canScheduleExactAlarms: async (): Promise<boolean> => {
     try {
       return !!(await session.canScheduleExactAlarms());
@@ -182,6 +189,14 @@ export const caps = {
     session.openNotificationAccessSettings().catch(() => {}),
   openExactAlarmSettings: () => session.openExactAlarmSettings().catch(() => {}),
   openBatterySettings: () => session.openBatterySettings().catch(() => {}),
+  openAutostartSettings: () => session.openAutostartSettings().catch(() => {}),
+  getManufacturer: async (): Promise<string> => {
+    try {
+      return (await session.getManufacturer()) ?? '';
+    } catch {
+      return '';
+    }
+  },
   openNotificationSettings: () => session.openNotificationSettings().catch(() => {}),
   setSystemBars: (darkIcons: boolean) => {
     try {
