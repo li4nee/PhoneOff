@@ -32,7 +32,9 @@ local.properties
 *.hprof
 .cxx/
 *.keystore
-!debug.keystore
+*.jks
+*.apk
+*.aab
 .kotlin/
 
 # node.js
@@ -73,3 +75,6 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Tooling
+.impeccable/
