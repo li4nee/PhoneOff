@@ -1,0 +1,32 @@
+Phone Off is a focus timer and app blocker. Pick how long you want to focus, choose the apps that distract you, and tap Start. The apps stay closed while a big, calm countdown runs. When the time is up, your phone is yours again.
+
+No account. No ads. No tracking. Nothing leaves your phone.
+
+HOW IT WORKS
+• Choose your time: 25, 50 or 90 minutes, 2 hours, or set any custom length.
+• Choose what stays off: pick the apps that pull you away, like social media, video, games and chat.
+• Tap Start. Phone Off blocks those apps and steps you back out if you open one.
+• Finish. A quiet alert tells you the session is done.
+
+TWO WAYS TO FOCUS
+• Single session: one uninterrupted block of deep work, study or rest.
+• Pomodoro timer: four focus rounds with short breaks between them. Set both lengths yourself.
+
+BUILT FOR REAL FOCUS
+• App blocker for distracting apps during a focus session.
+• Study timer, work timer and digital detox timer in one simple screen.
+• Large countdown you can read from across the desk.
+• Optional: silence notifications from the apps you blocked while you focus.
+• Keeps counting with the screen off, and still finishes if the app is closed.
+• Works fully offline. No internet needed.
+• Light, dark or system theme.
+
+PRIVATE BY DESIGN
+Phone Off has no account, no ads, no analytics and no internet permission. Your settings stay on your phone.
+
+ABOUT THE ACCESSIBILITY PERMISSION
+To block apps, Android requires you to turn on Phone Off's Accessibility service. Phone Off uses it only to notice when an app you chose to block is opened during a focus session, so it can take you back out. It sees only the name of the app that opens. It never reads text, passwords, messages or anything on your screen, and it never collects or shares data. The service is optional: the timer works without it, and you can turn it off any time in Android settings.
+
+Silencing notifications uses Android's Notification access, also optional. Phone Off only checks which app an alert came from, never what it says.
+
+Phone Off is a minimal, single-purpose focus tool: choose your time, leave your phone alone.

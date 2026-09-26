@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lit phone, drawn from shapes so the app can redraw it pixel for pixel. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_bg" />
+    <item android:width="69.69dp" android:height="94.58dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="29.96dp" />
+        </shape>
+    </item>
+    <item android:width="66.49dp" android:height="91.38dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="28.36dp" />
+        </shape>
+    </item>
+    <item android:width="63.29dp" android:height="88.18dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="26.76dp" />
+        </shape>
+    </item>
+    <item android:width="60.09dp" android:height="84.98dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="25.16dp" />
+        </shape>
+    </item>
+    <item android:width="56.89dp" android:height="81.78dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="23.56dp" />
+        </shape>
+    </item>
+    <item android:width="53.69dp" android:height="78.58dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="21.96dp" />
+        </shape>
+    </item>
+    <item android:width="50.49dp" android:height="75.38dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="20.36dp" />
+        </shape>
+    </item>
+    <item android:width="47.29dp" android:height="72.18dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="18.76dp" />
+        </shape>
+    </item>
+    <item android:width="44.09dp" android:height="68.98dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="17.16dp" />
+        </shape>
+    </item>
+    <item android:width="40.89dp" android:height="65.78dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="15.56dp" />
+        </shape>
+    </item>
+    <item android:width="37.69dp" android:height="62.58dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="13.96dp" />
+        </shape>
+    </item>
+    <item android:width="34.49dp" android:height="59.38dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="12.36dp" />
+        </shape>
+    </item>
+    <item android:width="31.29dp" android:height="56.18dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="10.76dp" />
+        </shape>
+    </item>
+    <item android:width="28.09dp" android:height="52.98dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#0DEDE9DE" />
+            <corners android:radius="9.16dp" />
+        </shape>
+    </item>
+    <item android:width="20.98dp" android:height="45.87dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#F1EFE8" />
+            <corners android:radius="5.60dp" />
+        </shape>
+    </item>
+    <item android:width="22.93dp" android:height="47.82dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <stroke android:width="1.96dp" android:color="#E9E7E0" />
+            <corners android:radius="6.58dp" />
+        </shape>
+    </item>
+</layer-list>

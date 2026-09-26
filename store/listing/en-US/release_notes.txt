@@ -1,0 +1,1 @@
+First release of Phone Off: a minimal focus timer and app blocker. Single and Pomodoro sessions, app blocking, optional notification silencing, light and dark themes. No ads, no account, no tracking.

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Phone Off works: focus timer and app blocker guide</title>
+<meta name="description" content="A step by step guide to Phone Off with screenshots: set a focus timer, use Pomodoro mode, choose apps to block, turn on blocking and finish a session.">
+<link rel="canonical" href="{{SITE_URL}}/guide.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#060606">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How Phone Off works">
+<meta property="og:description" content="Every screen of the Phone Off focus timer and app blocker, explained with screenshots.">
+<meta property="og:url" content="{{SITE_URL}}/guide.html">
+<meta property="og:image" content="{{SITE_URL}}/feature-graphic.png">
+<link rel="icon" href="icon-512.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Phone Off free, and does it have ads?", "acceptedAnswer": {"@type": "Answer", "text": "Phone Off has no ads, no account and no tracking."}}, {"@type": "Question", "name": "Does it need the internet?", "acceptedAnswer": {"@type": "Answer", "text": "No. It works fully offline and the app does not have the internet permission."}}, {"@type": "Question", "name": "I cannot find Phone Off blocker in Accessibility. What now?", "acceptedAnswer": {"@type": "Answer", "text": "Open Accessibility, then Downloaded apps (Xiaomi HyperOS and most phones) or Installed apps (Samsung). If the switch is greyed out, open Phone Off app info, tap the menu and choose Allow restricted settings, then try again."}}, {"@type": "Question", "name": "What permissions does Phone Off ask for, and can I say no?", "acceptedAnswer": {"@type": "Answer", "text": "Notifications, Accessibility (to block apps), Notification access (to silence alerts) and Battery. All are your choice and you may say no to any of them. The timer works without them."}}, {"@type": "Question", "name": "Why does Phone Off ask for permissions?", "acceptedAnswer": {"@type": "Answer", "text": "Only for what each feature needs, and every one is optional. Notifications show your timer, Accessibility lets Phone Off notice a blocked app opening, Notification access hides alerts from blocked apps, and Battery keeps long sessions on time. Settings \u2192 Permissions explains each one in plain words."}}, {"@type": "Question", "name": "Why does Phone Off need the Accessibility service?", "acceptedAnswer": {"@type": "Answer", "text": "Android has no other way for an app to block another app. Phone Off uses it only to notice which app you opened, never to read your screen, and it is optional."}}, {"@type": "Question", "name": "Does Phone Off read my messages or notifications?", "acceptedAnswer": {"@type": "Answer", "text": "No. It sees only the name of the app that opened, or which app an alert came from. It never reads text, passwords or notification contents."}}, {"@type": "Question", "name": "What if I restart my phone during a session?", "acceptedAnswer": {"@type": "Answer", "text": "Phone Off resumes the session or closes it honestly. It never pretends a session that ended is still running."}}, {"@type": "Question", "name": "Can I end a session early?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Tap End and confirm. Your apps come back immediately."}}, {"@type": "Question", "name": "Does it work on iPhone?", "acceptedAnswer": {"@type": "Answer", "text": "No. Phone Off is an Android app."}}, {"@type": "Question", "name": "Can I use it as just a timer?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Start without blocking apps, or skip the blocking permission. The timer works either way."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "How to focus with Phone Off", "description": "Set a focus timer, choose the apps to block, turn on blocking and finish a session.", "step": [{"@type": "HowToStep", "name": "Choose your time", "text": "Pick 25, 50 or 90 minutes, 2 hours or a custom length, in Single or Pomodoro mode."}, {"@type": "HowToStep", "name": "Choose what stays off", "text": "Open the picker and select the apps that distract you."}, {"@type": "HowToStep", "name": "Turn blocking on", "text": "Read the disclosure, tap Agree and open settings, and switch on Phone Off blocker. It sits under Downloaded apps (or Installed apps) in Accessibility. If it is greyed out, allow restricted settings in the app info page first."}, {"@type": "HowToStep", "name": "Tap Start", "text": "Phone Off runs the countdown and steps you back out of blocked apps."}, {"@type": "HowToStep", "name": "Finish", "text": "When the time is up your apps are available again."}]}</script>
+<style>
+:root{--bg:#060606;--ink:#e9e7e0;--muted:#8c8c87;--line:rgba(237,233,222,.14);--glass:rgba(237,233,222,.04)}
+@media (prefers-color-scheme:light){:root{--bg:#f2f1ec;--ink:#141416;--muted:#5e5e59;--line:rgba(20,20,22,.14);--glass:rgba(20,20,22,.035)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:56px 24px 96px}
+.brand{font:600 14px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;text-decoration:none;color:var(--ink)}
+.mark{display:inline-block;width:20px;height:36px;border:2px solid var(--ink);border-radius:7px;position:relative;vertical-align:middle;margin-right:12px}
+.mark::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:3px;border-radius:2px;background:#00ff3c;transform:translate(-50%,-50%);box-shadow:0 0 10px #00ff3c88}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.08;font-weight:500;letter-spacing:-.02em;margin:48px 0 16px}
+.lead{font-size:19px;color:var(--muted);max-width:44ch}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 8px}
+nav.toc a{border:1px solid var(--line);background:var(--glass);border-radius:8px;padding:8px 14px;font-size:14px;color:var(--ink);text-decoration:none}
+section{display:grid;grid-template-columns:1fr;gap:28px;padding:56px 0;border-top:1px solid var(--line)}
+@media(min-width:820px){section{grid-template-columns:1.1fr .9fr;align-items:start}section:nth-of-type(even) .text{order:2}section:nth-of-type(even) .shots{order:1}}
+span.tag{font:500 13px/1 system-ui,sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin-left:8px;vertical-align:middle}h3{font-size:18px;font-weight:600;margin:28px 0 6px}h2{font-size:26px;line-height:1.2;font-weight:600;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 16px;font-size:18px}
+p,li{color:var(--muted)}strong,em{color:var(--ink)}li{margin:6px 0}
+.shots{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+figure{margin:0;flex:1 1 200px;max-width:300px}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:20px;background:#000}
+section.wide{grid-template-columns:1fr!important}section.wide .text{order:0!important}section.wide .shots{order:1!important;flex-wrap:nowrap}section.wide figure{flex:1 1 0;max-width:none;min-width:0}@media(max-width:560px){section.wide .shots{gap:8px}}
+.perm{border:1px solid var(--line);background:var(--glass);border-radius:8px;padding:18px 20px;margin:14px 0}.perm h3{margin:0 0 2px}.perm .badge{margin:0 0 10px;font-size:14px}.perm p{margin:8px 0}
+#faq{display:block}details{border:1px solid var(--line);background:var(--glass);border-radius:8px;padding:16px 20px;margin:10px 0}
+summary{cursor:pointer;color:var(--ink);font-weight:600}details p{margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding-top:32px;color:var(--muted);font-size:14px}footer a{color:var(--ink)}
+.cta{display:inline-block;margin-top:24px;padding:16px 24px;background:var(--ink);color:var(--bg);border-radius:8px;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="./"><span class="mark" aria-hidden="true"></span>PHONE OFF</a>
+<h1>How Phone Off works</h1>
+<p class="lead">Every screen of the focus timer and app blocker, explained with screenshots. About five minutes to read, thirty seconds to set up.</p>
+<nav class="toc" aria-label="Guide sections"><a href="#start">1. Start here</a><a href="#home">2. Home: choose your time</a><a href="#pomodoro">3. Pomodoro mode</a><a href="#apps">4. Choose what stays off</a><a href="#blocking">5. Turn blocking on</a><a href="#session">6. During a session</a><a href="#finish">7. Time is up</a><a href="#settings">8. Settings</a><a href="#permissions">9. Permissions</a><a href="#permissions">9. Permissions</a><a href="#faq">Questions</a></nav>
+<section id="start" class="wide"><div class="text"><h2>1. Start here</h2><p class="sub">Three short screens, then you are in.</p><p>The first time you open Phone Off you see three screens.</p>
+<ol>
+<li><strong>What it is.</strong> A focus timer that keeps distracting apps closed while you work, study or rest. Nothing else.</li>
+<li><strong>Blocking needs access.</strong> Android only lets an app block other apps with your explicit permission. This screen explains the one permission involved and links to the step by step guide. You can skip it: the timer works either way.</li>
+<li><strong>Pick your distractions.</strong> Search and tick the apps you want kept closed. Apps that are usually the problem, such as social media, video and chat, are listed first.</li>
+</ol></div><div class="shots"><figure><img src="img/onboarding-1.webp" width="560" alt="Onboarding step 1: Choose your time. Leave your phone alone, with a 25:00 timer." loading="lazy"></figure><figure><img src="img/onboarding-3.webp" width="560" alt="Onboarding step 3: Pick your distractions, a searchable list of installed apps." loading="lazy"></figure></div></section><section id="home"><div class="text"><h2>2. Home: choose your time</h2><p class="sub">One giant time, a few choices, one Start button.</p><p>The large number is the length of the session you are about to start, with the time it will end shown underneath.</p>
+<ul>
+<li><strong>Duration tiles.</strong> Tap 25, 50 or 90 minutes, or 2 hours. The choice is remembered for next time.</li>
+<li><strong>Custom time.</strong> Tap <em>Custom time</em> to set any length from 2 minutes to 12 hours. Press and hold the plus or minus for bigger steps.</li>
+<li><strong>Single or Pomodoro.</strong> The switch above the tiles chooses between one uninterrupted block and a Pomodoro session (next section).</li>
+<li><strong>Start.</strong> Starts the session. If you have not chosen any apps yet, the button says <em>Choose apps first</em> and takes you to the picker. You can still run a plain timer with <em>Start timer only</em>.</li>
+</ul></div><div class="shots"><figure><img src="img/home.webp" width="560" alt="Phone Off Home screen in Single mode: 25:00 timer, blocked apps card, duration tiles and Start." loading="lazy"></figure></div></section><section id="pomodoro"><div class="text"><h2>3. Pomodoro mode</h2><p class="sub">Four focus rounds with breaks in between.</p><p>Switch to <strong>Pomodoro</strong> and the big number becomes the whole session: four focus rounds with a break after each of the first three. The line under it spells it out, for example <em>25 min focus × 4 · 5 min breaks</em>.</p>
+<ul>
+<li>Pick the focus length with the tiles, exactly like Single mode.</li>
+<li>Set the break length in the <em>Break</em> row (1 to 60 minutes).</li>
+<li>Your blocked apps are closed during focus rounds and available again during breaks.</li>
+</ul></div><div class="shots"><figure><img src="img/home-pomodoro.webp" width="560" alt="Home screen in Pomodoro mode: 1:55:00 total, four focus rounds of 25 minutes with 5 minute breaks." loading="lazy"></figure></div></section><section id="apps"><div class="text"><h2>4. Choose what stays off</h2><p class="sub">The apps that pull you away.</p><p>On Home, the <em>What stays off</em> card shows the icons of your blocked apps. Tap the card, or the plus, to open the picker.</p>
+<ul>
+<li>Search by name, or scroll the <em>Often the problem</em> list.</li>
+<li>Tap an app to block it. Blocked apps are marked <strong>OFF</strong>. Tap again to unblock.</li>
+<li>The header counts how many apps you have chosen. Tap <em>Done</em> to go back.</li>
+</ul></div><div class="shots"><figure><img src="img/apppicker.webp" width="560" alt="App picker with a search box, apps like Discord, Facebook and Instagram marked OFF, and a Done button." loading="lazy"></figure></div></section><section id="blocking"><div class="text"><h2>5. Turn blocking on</h2><p class="sub">Exactly where to tap, and what to do if you cannot find it.</p>
+<p>Android has no built in way to block an app, so Phone Off uses its <strong>Accessibility service</strong>. It is optional and off until you turn it on. The <em>Blocking off · Turn on</em> row on Home opens the in-app guide, and Settings has an <em>App blocking</em> row that opens it too.</p>
+<h3>Step by step</h3>
+<ol>
+<li>Read <em>What this access does</em>. Phone Off uses the service only to notice when an app you chose to block is opened during a focus session, so it can take you back out. It sees only the name of the app that opens. It never reads text, passwords, messages or anything on your screen, and nothing leaves your phone.</li>
+<li>Tap <strong>Agree and open settings</strong>. If your phone allows it, you land directly on <strong>Phone Off blocker</strong>. If so, go to step 4.</li>
+<li>If you land on the Accessibility list instead, open the section that holds apps you installed, then tap <strong>Phone Off blocker</strong>:
+<ul>
+<li><strong>Xiaomi, Redmi, POCO (HyperOS):</strong> Accessibility, then <em>Downloaded apps</em>. Older MIUI: <em>Downloaded services</em>.</li>
+<li><strong>Samsung:</strong> Accessibility, then <em>Installed apps</em>.</li>
+<li><strong>Pixel and most other phones:</strong> Accessibility, then <em>Downloaded apps</em> or <em>Installed services</em>.</li>
+</ul>
+It is not under <em>Accessibility menu</em>, <em>Accessibility shortcuts</em> or the other built in features. You can also search Settings for "Phone Off".</li>
+<li>Turn the switch <strong>On</strong> and confirm the Android prompt.</li>
+<li>Come back to Phone Off. The page flips to <em>Blocking is on</em> by itself and the Home row shows <em>Blocking on</em>.</li>
+</ol>
+<h3>Doesn't work? Says “App was denied access” or “Controlled by restricted setting”?</h3>
+<p>Android 13 and newer locks this switch for apps that did not come from Google Play (for example a test build installed from a file) until you allow it once. The row shows <em>Controlled by restricted setting</em>, and tapping it shows <em>App was denied access</em>. Apps installed from Google Play do not have this step.</p>
+<ol>
+<li>Tap <strong>Close</strong>, then leave Settings.</li>
+<li>Long-press the Phone Off icon on your home screen and tap <strong>App info</strong>, or tap <em>Open app info</em> in the in-app guide.</li>
+<li>Tap the <strong>⋮</strong> at the top right and choose <strong>Allow restricted settings</strong>. Confirm with your PIN or fingerprint. If ⋮ isn't there, look for a <em>Restricted settings</em> row lower on the page.</li>
+<li>Go back to <strong>Accessibility → Downloaded apps → Phone Off blocker</strong> and turn it on.</li>
+</ol>
+<h3>Silence alerts (optional)</h3>
+<p>Lower on the same page you can silence alerts from blocked apps during focus. That uses Android's <em>Notification access</em>, is off by default, and only checks which app an alert came from, never what it says. It has the same restricted-settings rule if you installed outside Google Play.</p>
+<p>If blocking is off when you press Start, Phone Off asks you to tap again so you never think a session is blocking when it is not.</p></div>
+<div class="shots"><figure><img src="img/blocking.webp" width="560" alt="Blocking help screen: a What this access does disclosure and setup steps" loading="lazy"></figure></div></section>
+<section id="session"><div class="text"><h2>6. During a session</h2><p class="sub">A calm countdown. Put the phone down.</p><p>Once you tap Start the screen becomes the countdown and nothing else.</p>
+<ul>
+<li>The label at the top shows <em>Focus</em> or <em>Break</em>, and in Pomodoro mode the round, for example <em>Focus · Round 2 of 4</em>.</li>
+<li>A thin line and a ruler at the bottom show how far through you are, with the start and end times at each end.</li>
+<li>If a blocked app opens, Phone Off steps you back out and covers the screen with a short calm reminder.</li>
+<li><em>Skip to break</em> (Pomodoro) jumps ahead. <em>End</em> asks <em>End early?</em> first, so you cannot quit by accident.</li>
+<li>The session keeps counting with the screen off, and still finishes on time if the app is closed. After a restart it resumes or closes honestly.</li>
+</ul></div><div class="shots"><figure><img src="img/active.webp" width="560" alt="Active session screen: a 24:43 countdown, a Focus label, the blocked apps, and a start and end time ruler." loading="lazy"></figure></div></section><section id="finish"><div class="text"><h2>7. Time is up</h2><p class="sub">Your phone is yours again.</p><p>When the time is up you get a gentle alert. The finish screen shows the lit phone, tells you how many apps stayed off and how long you held. <strong>Start again</strong> repeats the same session in one tap, and <em>Home</em> takes you back.</p></div><div class="shots"><figure><img src="img/complete.webp" width="560" alt="Completion screen: a lit phone, Time is up, and 6 apps stayed off, 25:00 held." loading="lazy"></figure></div></section><section id="settings"><div class="text"><h2>8. Settings</h2><p class="sub">Everything in one quiet list.</p><ul>
+<li><strong>Focus length and Blocked apps.</strong> The same values as Home.</li>
+<li><strong>Pomodoro.</strong> Focus and break lengths.</li>
+<li><strong>Finishing.</strong> Turn the end sound and vibration on or off.</li>
+<li><strong>Appearance.</strong> System, Light or Dark.</li>
+<li><strong>System.</strong> Shortcuts to App blocking, Silence blocked apps, Notifications and Battery, each showing whether it is On or Off. The Battery row opens Android's list where you can exempt Phone Off so the timer survives the night.</li>
+</ul></div><div class="shots"><figure><img src="img/settings.webp" width="560" alt="Settings screen with focus length, blocked apps, Pomodoro focus and break, and sound and vibration switches." loading="lazy"></figure></div></section>
+<section id="permissions" class="wide"><div class="text"><h2>9. Permissions, in plain words</h2><p class="sub">Every one is your choice, and you can change your mind at any time.</p>
+<p>Phone Off asks for as little as it can. You may say no to any of these. You can see them all, with their status, in <em>Settings → Permissions</em>, and you can turn any of them off later in Android Settings.</p>
+<article class="perm"><h3>Notifications</h3><p class="badge">Recommended</p><p><strong>Why Phone Off asks.</strong> So your countdown stays visible while you focus, and so Phone Off can tell you when your time is up.</p><p><strong>What it does.</strong> Shows one quiet notification while a session runs, and one when it ends.</p><p><strong>What it never does.</strong> Never sends promotions, offers or reminders.</p><p><strong>Can I say no?</strong> You may skip it. The timer still works, but you might not see it or notice when it finishes.</p><p><strong>How to allow it.</strong> Phone Off asks you kindly first, then Android shows its own Allow pop-up. If no pop-up appears, open <em>Settings → Permissions → Allow notifications</em> in Phone Off and follow the button.</p></article><article class="perm"><h3>App blocking (Accessibility)</h3><p class="badge">Needed only if you want apps blocked</p><p><strong>Why Phone Off asks.</strong> Android only lets one app close another if you give it Accessibility access. Phone Off uses it for one job: to notice when an app you chose to block is opened during a focus session, and take you back out.</p><p><strong>What it does.</strong> Sees only the name of the app that opens.</p><p><strong>What it never does.</strong> Never reads your messages, passwords or anything on your screen, and never sends anything from your phone.</p><p><strong>Can I say no?</strong> You may skip it if you only want a timer.</p><p><strong>How to allow it.</strong> Open <em>Settings → Permissions → App blocking → Show me how to turn it on</em>. Section 5 above has every step, including what to do if Android says <em>App was denied access</em>.</p></article><article class="perm"><h3>Silence alerts from blocked apps (Notification access)</h3><p class="badge">Optional</p><p><strong>Why Phone Off asks.</strong> So blocked apps cannot ping you while you focus.</p><p><strong>What it does.</strong> Hides alerts from the apps you chose to block, during a focus session only.</p><p><strong>What it never does.</strong> Never reads what an alert says, never saves it and never shares it. Hidden alerts are removed for good.</p><p><strong>Can I say no?</strong> You may skip it. Blocked apps will simply send alerts as usual.</p><p><strong>How to allow it.</strong> Open <em>Settings → Permissions → Silence alerts → Show me how to turn it on</em>, then switch on <strong>Phone Off silencer</strong>.</p></article><article class="perm"><h3>Battery</h3><p class="badge">Optional</p><p><strong>Why Phone Off asks.</strong> Some phones stop background apps to save power. Allowing Phone Off helps a long or overnight session keep counting on time.</p><p><strong>What it does.</strong> Only lets the timer keep running. It does not use extra battery when no session is running.</p><p><strong>What it never does.</strong> Never runs in the background when you are not in a session.</p><p><strong>Can I say no?</strong> You may skip it. Short sessions are normally fine without it.</p><p><strong>How to allow it.</strong> Open <em>Settings → Permissions → Battery → Open battery settings</em>, find Phone Off and choose <em>Don't optimise</em> or <em>No restrictions</em>.</p></article>
+<article class="perm"><h3>Nothing to do for these</h3><p>Android gives Phone Off some things automatically, and none of them ask you anything: ending your session on time with an exact alarm, vibrating to signal the end, keeping the timer awake while a session runs, and picking a session back up after your phone restarts.</p><p><strong>No internet.</strong> Phone Off has no internet permission at all. Nothing you do in the app ever leaves your phone.</p></article>
+</div></section>
+<section id="permissions"><div class="text"><h2>9. Permissions, in plain words</h2><p class="sub">Every one is your choice. You may say no, and you can change your mind at any time.</p>
+<p>Phone Off asks for as little as it can. You will find this same explanation inside the app under <strong>Settings, then Permissions</strong>, with a button next to each item and whether it is currently allowed.</p>
+<h3>Notifications <span class="tag">Recommended</span></h3>
+<ul>
+<li><strong>Why Phone Off asks.</strong> So your countdown stays visible while you focus, and so it can tell you when your time is up.</li>
+<li><strong>What it does.</strong> Shows one quiet notification while a session runs, and one when it ends.</li>
+<li><strong>What it never does.</strong> Never sends promotions, offers or reminders.</li>
+<li><strong>How to allow.</strong> Tap <em>Allow notifications</em>. Android shows its own pop-up. Tap <em>Allow</em>. If no pop-up appears, Android needs you to allow it in Settings, and the app offers a button to open it.</li>
+<li><strong>If you skip it.</strong> The timer still works, but you might not see it or notice when it finishes.</li>
+</ul>
+<h3>App blocking (Accessibility) <span class="tag">Only needed if you want apps blocked</span></h3>
+<ul>
+<li><strong>Why Phone Off asks.</strong> Android only lets one app close another if you give it Accessibility access. Phone Off uses it for a single job: to notice when an app you chose to block is opened during a focus session, and take you back out.</li>
+<li><strong>What it does.</strong> Sees only the name of the app that opens.</li>
+<li><strong>What it never does.</strong> Never reads your messages, passwords or anything on your screen, and never sends anything from your phone.</li>
+<li><strong>How to allow.</strong> Follow section 5 above. It has the exact taps, including the extra step some phones need.</li>
+<li><strong>If you skip it.</strong> You still have a timer. Apps simply are not blocked.</li>
+</ul>
+<h3>Silence alerts from blocked apps (Notification access) <span class="tag">Optional</span></h3>
+<ul>
+<li><strong>Why Phone Off asks.</strong> So blocked apps cannot ping you while you focus.</li>
+<li><strong>What it does.</strong> Hides alerts from the apps you chose to block, during a focus session only.</li>
+<li><strong>What it never does.</strong> Never reads what an alert says, never saves it and never shares it. Hidden alerts are removed for good.</li>
+<li><strong>How to allow.</strong> Settings, then Permissions, then <em>Show me how to turn it on</em>. Turn on <em>Phone Off silencer</em>. If it is greyed out, use the restricted-settings steps in section 5.</li>
+</ul>
+<h3>Battery <span class="tag">Optional</span></h3>
+<ul>
+<li><strong>Why Phone Off asks.</strong> Some phones stop background apps to save power. Allowing Phone Off helps a long or overnight session keep counting on time.</li>
+<li><strong>What it does.</strong> Only lets the timer keep running. It does not use extra battery when no session is running.</li>
+<li><strong>How to allow.</strong> Settings, then Permissions, then <em>Open battery settings</em>. Find Phone Off and choose <em>No restrictions</em> or <em>Don't optimise</em>.</li>
+</ul>
+<h3>Nothing to do for these</h3>
+<p>Android gives Phone Off a few things automatically and none of them ask you anything: ending your session on time with an exact alarm, vibrating to signal the end, keeping the timer awake while a session runs, and picking a session back up after your phone restarts. Phone Off has no internet permission at all, so nothing ever leaves your phone.</p></div>
+<div class="shots"></div></section>
+<section id="faq"><div><h2>Questions</h2><details><summary>Is Phone Off free, and does it have ads?</summary><p>Phone Off has no ads, no account and no tracking.</p></details><details><summary>Does it need the internet?</summary><p>No. It works fully offline and the app does not have the internet permission.</p></details><details><summary>I cannot find Phone Off blocker in Accessibility. What now?</summary><p>Open Accessibility, then Downloaded apps (Xiaomi HyperOS and most phones) or Installed apps (Samsung). If the switch is greyed out, open Phone Off app info, tap the ⋮ menu and choose Allow restricted settings, then try again.</p></details><details><summary>Why does Phone Off ask for permissions?</summary><p>Only for what each feature needs, and every one is optional. Notifications show your timer, Accessibility lets Phone Off notice a blocked app opening, Notification access hides alerts from blocked apps, and Battery keeps long sessions on time. Settings → Permissions explains each one in plain words.</p></details><details><summary>What permissions does Phone Off ask for, and can I say no?</summary><p>Notifications, Accessibility (to block apps), Notification access (to silence alerts) and Battery. All are your choice and you may say no to any of them. The timer works without them. Section 9 explains each in plain words.</p></details><details><summary>Why does Phone Off need the Accessibility service?</summary><p>Android has no other way for an app to block another app. Phone Off uses it only to notice which app you opened, never to read your screen, and it is optional.</p></details><details><summary>Does Phone Off read my messages or notifications?</summary><p>No. It sees only the name of the app that opened, or which app an alert came from. It never reads text, passwords or notification contents.</p></details><details><summary>What if I restart my phone during a session?</summary><p>Phone Off resumes the session or closes it honestly. It never pretends a session that ended is still running.</p></details><details><summary>Can I end a session early?</summary><p>Yes. Tap End and confirm. Your apps come back immediately.</p></details><details><summary>Does it work on iPhone?</summary><p>No. Phone Off is an Android app.</p></details><details><summary>Can I use it as just a timer?</summary><p>Yes. Start without blocking apps, or skip the blocking permission. The timer works either way.</p></details><a class="cta" href="https://play.google.com/store/apps/details?id=com.phoneoff">Get it on Google Play</a></div></section>
+<footer><p><a href="./">Home</a> · <a href="privacy.html">Privacy policy</a></p></footer>
+</main>
+</body>
+</html>
